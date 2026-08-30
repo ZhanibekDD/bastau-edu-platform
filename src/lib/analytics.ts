@@ -4,7 +4,9 @@ export type AnalyticsEvent =
   | "lead_submit"
   | "whatsapp_open"
   | "phone_click"
-  | "service_view";
+  | "service_view"
+  | "resource_view"
+  | "tool_use";
 
 export function track(event: AnalyticsEvent, params: Record<string, unknown> = {}) {
   if (typeof window === "undefined") return;

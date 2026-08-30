@@ -25,6 +25,7 @@ sell an abstract “individual approach” or guarantee grades.
 - Webhook/CRM handoff with WhatsApp fallback
 - SEO infrastructure and analytics hooks
 - Honest placeholders for missing address, team, price, and proof
+- Six problem-intent SEO guides and three free parent-resource entry points
 
 ## Launch facts still required
 
@@ -56,6 +57,8 @@ sell an abstract “individual approach” or guarantee grades.
 | `whatsapp_open` | WhatsApp fallback or CTA is opened | Assisted lead rate |
 | `phone_click` | Phone link is used | Call intent |
 | `service_view` | Commercial landing page is viewed | Intent traffic |
+| `resource_view` | Parent opens a guide or free resource | Informational traffic |
+| `tool_use` | Parent generates practice or completes a checklist | Resource activation |
 
 ## Starting targets (hypotheses, not market facts)
 
@@ -78,3 +81,10 @@ sell an abstract “individual approach” or guarantee grades.
 
 Track every lead by landing page and outcome. Scale only pages and campaigns that
 produce attended diagnostics and paid programs, not merely cheap clicks.
+
+## SEO content guardrail
+
+Problem pages must answer one specific parent question, use a distinct localized
+URL, avoid clinical conclusions, and end with one diagnostic CTA. Free tools must
+work without registration and must not collect a child name, school, or contact
+details. Publish locality pages only after the real service area is confirmed.

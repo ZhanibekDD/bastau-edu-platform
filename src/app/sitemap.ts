@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { serviceHref, services } from "@/lib/content";
 import { locales } from "@/lib/i18n";
+import { growthHref, growthPages } from "@/lib/growth-content";
 import { absoluteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -16,5 +17,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
     alternates: { languages: { ru: absoluteUrl(serviceHref(service, "ru")), kk: absoluteUrl(serviceHref(service, "kk")) } }
   })));
-  return [...fixed, ...commercial];
+  const resources = growthPages.flatMap((page) => locales.map((locale) => ({
+    url: absoluteUrl(growthHref(page, locale)),
+    lastModified: now,
+    changeFrequency: "monthly" as const,
+    priority: page.kind === "tool" ? 0.8 : 0.7,
+    alternates: { languages: { ru: absoluteUrl(growthHref(page, "ru")), kk: absoluteUrl(growthHref(page, "kk")) } }
+  })));
+  return [...fixed, ...commercial, ...resources];
 }

@@ -13,6 +13,8 @@ care, tutoring, and learning diagnostics in Almaty.
 - Health endpoint and CI quality gate
 - Plesk-compatible self-hosted Node.js build
 - Netlify configuration for the official Next.js runtime
+- Six localized problem-intent guides, a parent resource hub, a printable math
+  generator, and a school-readiness checklist
 
 ## Local setup
 
@@ -44,6 +46,9 @@ canonical URLs never point to localhost in a deployed build.
 4. Add the real business environment variables from `.env.example`.
 5. Trigger **Clear cache and deploy site** after changing build settings.
 6. Verify `/ru`, `/kk`, `/api/health`, `/robots.txt`, and `/sitemap.xml`.
+
+The free tools do not ask for a child name, school, phone number, or other
+personal data. Their only conversion path is the separate diagnostic flow.
 
 The committed `netlify.toml` keeps these build settings consistent. A successful
 deploy is not launch-ready until a real phone or CRM webhook is configured.

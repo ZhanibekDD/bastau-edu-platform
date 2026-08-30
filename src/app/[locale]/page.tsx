@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/json-ld";
 import { homeCopy, services, serviceHref } from "@/lib/content";
 import { isLocale, type Locale } from "@/lib/i18n";
+import { findGrowthById, growthHref, type GrowthPageCopy } from "@/lib/growth-content";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 
 type PageProps = { params: Promise<{ locale: string }> };
@@ -29,6 +30,10 @@ export default async function HomePage({ params }: PageProps) {
   if (!isLocale(rawLocale)) notFound();
   const locale: Locale = rawLocale;
   const copy = homeCopy[locale];
+  const featuredResources = ["school-readiness-test", "math-generator", "slow-reading"]
+    .map(findGrowthById)
+    .filter((page): page is GrowthPageCopy => Boolean(page));
+  const materialsHub = findGrowthById("parent-materials");
 
   const organization: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -137,6 +142,14 @@ export default async function HomePage({ params }: PageProps) {
             {copy.diagnosisBenefits.map((item) => <div key={item}><span>✓</span>{item}</div>)}
             <Link className="button button-dark button-wide" href={`/${locale}/diagnostika`}>{copy.primaryCta}</Link>
           </div>
+        </div>
+      </section>
+
+      <section className="section-pad resources-section" id="materials">
+        <div className="container">
+          <div className="section-heading split-heading"><div><span className="eyebrow">{locale === "ru" ? "Бесплатные инструменты" : "Тегін құралдар"}</span><h2>{locale === "ru" ? "Полезно родителю ещё до записи" : "Жазылмай тұрып ата-анаға пайдалы"}</h2></div><p>{locale === "ru" ? "Короткие тесты и памятки помогают увидеть конкретную трудность без регистрации и сбора данных ребёнка." : "Қысқа тест пен жадынама баланың деректерін жинамай, нақты қиындықты байқауға көмектеседі."}</p></div>
+          <div className="program-grid three">{featuredResources.map((page) => <Link className="program-card resource-card" href={growthHref(page, locale)} key={page.id}><span className="program-kicker">{page.eyebrow[locale]}</span><h3>{page.navLabel[locale]}</h3><p>{page.description[locale]}</p><span className="program-link">{locale === "ru" ? "Открыть бесплатно" : "Тегін ашу"} ↗</span></Link>)}</div>
+          {materialsHub ? <div className="section-link-row"><Link className="button button-ghost" href={growthHref(materialsHub, locale)}>{locale === "ru" ? "Все материалы для родителей" : "Ата-аналарға барлық материал"}</Link></div> : null}
         </div>
       </section>
 

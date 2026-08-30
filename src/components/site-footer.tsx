@@ -3,10 +3,14 @@ import type { Locale } from "@/lib/i18n";
 import { homeCopy, services, serviceHref } from "@/lib/content";
 import { TrackedLink } from "@/components/tracked-link";
 import { siteConfig, whatsappUrl } from "@/lib/site";
+import { findGrowthById, growthHref } from "@/lib/growth-content";
 
 export function SiteFooter({ locale }: { locale: Locale }) {
   const copy = homeCopy[locale];
   const year = new Date().getFullYear();
+  const materialsPage = findGrowthById("parent-materials");
+  const readinessPage = findGrowthById("school-readiness-test");
+  const mathGenerator = findGrowthById("math-generator");
   const whatsappHref = whatsappUrl(
     locale === "ru"
       ? "Здравствуйте! Хочу узнать о занятиях в OQY BALAM."
@@ -35,6 +39,9 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <strong>{locale === "ru" ? "Родителям" : "Ата-аналарға"}</strong>
           <ul>
             <li><Link href={`/${locale}/diagnostika`}>{copy.nav.diagnosis}</Link></li>
+            {materialsPage ? <li><Link href={growthHref(materialsPage, locale)}>{copy.nav.materials}</Link></li> : null}
+            {readinessPage ? <li><Link href={growthHref(readinessPage, locale)}>{readinessPage.navLabel[locale]}</Link></li> : null}
+            {mathGenerator ? <li><Link href={growthHref(mathGenerator, locale)}>{mathGenerator.navLabel[locale]}</Link></li> : null}
             <li><Link href={`/${locale}/privacy`}>{copy.privacy}</Link></li>
           </ul>
         </div>
