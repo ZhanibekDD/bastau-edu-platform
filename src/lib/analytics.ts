@@ -1,0 +1,17 @@
+export type AnalyticsEvent =
+  | "diagnostic_start"
+  | "diagnostic_complete"
+  | "lead_submit"
+  | "whatsapp_open"
+  | "phone_click"
+  | "service_view";
+
+export function track(event: AnalyticsEvent, params: Record<string, unknown> = {}) {
+  if (typeof window === "undefined") return;
+
+  const dataLayer = (window as typeof window & {
+    dataLayer?: Array<Record<string, unknown>>;
+  }).dataLayer;
+
+  dataLayer?.push({ event, ...params });
+}

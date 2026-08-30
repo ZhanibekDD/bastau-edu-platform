@@ -1,0 +1,72 @@
+# Product strategy and launch controls
+
+## Core funnel
+
+Search or local listing → intent-specific page → preliminary online diagnostic →
+short in-person diagnostic or trial lesson → 4–8 week plan → monthly renewal →
+parent progress report → referral.
+
+The site sells a measurable process and peace of mind for parents. It must not
+sell an abstract “individual approach” or guarantee grades.
+
+## Initial audience
+
+- Working parents who need after-school care and homework support
+- Parents whose child has gaps in reading, writing, or mathematics
+- Parents preparing a child for grade 1
+- Russian-language and Kazakh-language classes
+- Parents within the real travel and school-pickup zone
+
+## Release 1 scope
+
+- Homepage in Russian and Kazakh
+- Free preliminary diagnostic funnel
+- Six commercial search landing pages per language
+- Webhook/CRM handoff with WhatsApp fallback
+- SEO infrastructure and analytics hooks
+- Honest placeholders for missing address, team, price, and proof
+
+## Launch facts still required
+
+- Exact address, district, map link, and route
+- Real phone/WhatsApp number
+- Service hours, capacity, and available shifts
+- Actual prices and payment terms
+- Teachers’ names, qualifications, and consented photos
+- Real pickup schools and safety process
+- Whether meals are included
+- Real parent reviews and consent for child progress examples
+- Legal entity details and privacy contact
+
+## Event model
+
+| Event | Meaning | Primary KPI |
+| --- | --- | --- |
+| `diagnostic_start` | Parent opens or starts diagnosis | Start rate |
+| `diagnostic_complete` | Parent receives preliminary profile | Completion rate |
+| `lead_submit` | Contact handoff succeeds | Visitor-to-lead |
+| `whatsapp_open` | WhatsApp fallback or CTA is opened | Assisted lead rate |
+| `phone_click` | Phone link is used | Call intent |
+| `service_view` | Commercial landing page is viewed | Intent traffic |
+
+## Starting targets (hypotheses, not market facts)
+
+- Qualified visitor → lead: 6–10%
+- Lead → diagnostic booking: 40–60%
+- Diagnostic → first payment: 30–50%
+- First human response: under 5 minutes during working hours
+- Answered calls: above 90%
+
+## Guardrails
+
+- No fabricated locality pages. Publish only where service is real.
+- No fabricated testimonials, student counts, or “before/after” results.
+- No child photo without documented parental consent.
+- No sensitive diagnostic or health claims. The online flow is educational
+  screening, not psychological, medical, or special-needs diagnosis.
+- Do not collect a child’s full name, IIN, school class letter, or health data.
+
+## First 30-day decision
+
+Track every lead by landing page and outcome. Scale only pages and campaigns that
+produce attended diagnostics and paid programs, not merely cheap clicks.

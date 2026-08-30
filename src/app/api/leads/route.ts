@@ -1,0 +1,94 @@
+import { NextRequest, NextResponse } from "next/server";
+import { leadMessage, validateLead } from "@/lib/leads";
+import { whatsappUrl } from "@/lib/site";
+
+export const dynamic = "force-dynamic";
+
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_REQUESTS = 5;
+const buckets = new Map<string, { count: number; resetAt: number }>();
+
+function clientKey(request: NextRequest) {
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded || request.headers.get("x-real-ip") || "unknown";
+}
+
+function isRateLimited(key: string) {
+  const now = Date.now();
+  const bucket = buckets.get(key);
+  if (!bucket || bucket.resetAt <= now) {
+    buckets.set(key, { count: 1, resetAt: now + WINDOW_MS });
+    return false;
+  }
+  bucket.count += 1;
+  return bucket.count > MAX_REQUESTS;
+}
+
+async function deliverToWebhook(payload: Record<string, unknown>) {
+  const url = process.env.LEAD_WEBHOOK_URL;
+  if (!url) return false;
+  const parsed = new URL(url);
+  if (parsed.protocol !== "https:" && process.env.NODE_ENV === "production") {
+    throw new Error("Lead webhook must use HTTPS");
+  }
+
+  const response = await fetch(parsed, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(process.env.LEAD_WEBHOOK_TOKEN ? { Authorization: `Bearer ${process.env.LEAD_WEBHOOK_TOKEN}` } : {})
+    },
+    body: JSON.stringify(payload),
+    cache: "no-store",
+    signal: AbortSignal.timeout(7000)
+  });
+
+  if (!response.ok) throw new Error(`Lead webhook returned ${response.status}`);
+  return true;
+}
+
+export async function POST(request: NextRequest) {
+  if (isRateLimited(clientKey(request))) {
+    return NextResponse.json({ ok: false, errors: ["rate_limit"] }, { status: 429 });
+  }
+
+  let raw: unknown;
+  try {
+    raw = await request.json();
+  } catch {
+    return NextResponse.json({ ok: false, errors: ["invalid_json"] }, { status: 400 });
+  }
+
+  const validation = validateLead(raw);
+  if (!validation.ok || !validation.value) {
+    const isSpam = validation.errors.includes("spam");
+    return NextResponse.json({ ok: isSpam, errors: isSpam ? [] : validation.errors }, { status: isSpam ? 200 : 422 });
+  }
+
+  const lead = validation.value;
+  const message = leadMessage(lead);
+  const fallback = whatsappUrl(message);
+
+  try {
+    const delivered = await deliverToWebhook({
+      event: "new_education_lead",
+      createdAt: new Date().toISOString(),
+      ...lead,
+      website: undefined
+    });
+
+    if (!delivered && !fallback && process.env.NODE_ENV === "production") {
+      return NextResponse.json({ ok: false, errors: ["delivery_not_configured"] }, { status: 503 });
+    }
+
+    return NextResponse.json(
+      { ok: true, mode: delivered ? "webhook" : fallback ? "whatsapp" : "preview", whatsappUrl: delivered ? null : fallback },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch (error) {
+    // Do not log payloads or phone numbers. Only operational delivery status.
+    console.error("Lead delivery failed", error instanceof Error ? error.message : "unknown error");
+    if (fallback) return NextResponse.json({ ok: true, mode: "whatsapp", whatsappUrl: fallback });
+    return NextResponse.json({ ok: false, errors: ["delivery_failed"] }, { status: 502 });
+  }
+}
