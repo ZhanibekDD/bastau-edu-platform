@@ -9,7 +9,7 @@ care, tutoring, and learning diagnostics in Almaty.
 - Conversion-focused homepage and commercial landing pages
 - Preliminary diagnostic funnel
 - Validated CRM webhook with WhatsApp fallback
-- Dynamic sitemap, robots.txt, metadata, JSON-LD, and Open Graph image
+- Dynamic sitemap, robots.txt, metadata, JSON-LD, and social metadata
 - Health endpoint and CI quality gate
 - Plesk-compatible self-hosted Node.js build
 
