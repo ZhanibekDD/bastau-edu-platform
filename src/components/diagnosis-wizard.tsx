@@ -135,14 +135,20 @@ export function DiagnosisWizard({ locale }: { locale: Locale }) {
           source: window.location.pathname
         })
       });
-      const result = (await response.json()) as { ok?: boolean; whatsappUrl?: string | null };
+      const result = (await response.json()) as {
+        ok?: boolean;
+        mode?: "webhook" | "whatsapp" | "preview";
+        whatsappUrl?: string | null;
+      };
       if (!response.ok || !result.ok) throw new Error("lead_failed");
 
       setWhatsappLink(result.whatsappUrl || null);
       setStatus("success");
       setStep(4);
       track("diagnostic_complete", { locale, grade: form.grade });
-      track("lead_submit", { locale, source: window.location.pathname });
+      if (result.mode === "webhook") {
+        track("lead_submit", { locale, source: window.location.pathname });
+      }
     } catch {
       setStatus("error");
     }
@@ -206,7 +212,7 @@ export function DiagnosisWizard({ locale }: { locale: Locale }) {
             <div className="form-grid">
               <label>{t.name}<input value={form.parentName} onChange={(e) => setForm({ ...form, parentName: e.target.value })} autoComplete="name" /></label>
               <label>{t.phone}<input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} inputMode="tel" autoComplete="tel" placeholder="+7 700 000 00 00" /></label>
-              <label className="full">{t.district}<input value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} autoComplete="street-address" /></label>
+              <label className="full">{t.district}<input value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} autoComplete="off" /></label>
               <label className="honeypot" aria-hidden="true">Website<input tabIndex={-1} value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} autoComplete="off" /></label>
               <label className="check-label full"><input required type="checkbox" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} /><span>{t.consent}. <Link href={`/${locale}/privacy`} target="_blank">{t.privacy}</Link></span></label>
             </div>

@@ -6,7 +6,9 @@ export const dynamic = "force-dynamic";
 
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS = 5;
+const MAX_BUCKETS = 5000;
 const buckets = new Map<string, { count: number; resetAt: number }>();
+let cleanupTick = 0;
 
 function clientKey(request: NextRequest) {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
@@ -15,6 +17,17 @@ function clientKey(request: NextRequest) {
 
 function isRateLimited(key: string) {
   const now = Date.now();
+  cleanupTick += 1;
+  if (cleanupTick % 100 === 0 || buckets.size >= MAX_BUCKETS) {
+    for (const [bucketKey, value] of buckets) {
+      if (value.resetAt <= now) buckets.delete(bucketKey);
+    }
+    while (buckets.size >= MAX_BUCKETS) {
+      const oldestKey = buckets.keys().next().value;
+      if (!oldestKey) break;
+      buckets.delete(oldestKey);
+    }
+  }
   const bucket = buckets.get(key);
   if (!bucket || bucket.resetAt <= now) {
     buckets.set(key, { count: 1, resetAt: now + WINDOW_MS });

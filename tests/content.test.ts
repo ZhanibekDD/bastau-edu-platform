@@ -2,12 +2,28 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { findServiceBySlug, services } from "../src/lib/content";
 import { locales } from "../src/lib/i18n";
+import { localizedHref } from "../src/lib/routes";
 
 test("commercial slugs are unique inside each locale", () => {
   for (const locale of locales) {
     const slugs = services.map((service) => service.slug[locale]);
     assert.equal(new Set(slugs).size, slugs.length);
   }
+});
+
+test("language switcher keeps the matching localized commercial intent", () => {
+  for (const service of services) {
+    assert.equal(
+      localizedHref(`/ru/${service.slug.ru}`, "kk"),
+      `/kk/${service.slug.kk}`
+    );
+    assert.equal(
+      localizedHref(`/kk/${service.slug.kk}`, "ru"),
+      `/ru/${service.slug.ru}`
+    );
+  }
+  assert.equal(localizedHref("/ru/diagnostika", "kk"), "/kk/diagnostika");
+  assert.equal(localizedHref("/kk/privacy", "ru"), "/ru/privacy");
 });
 
 test("every commercial page has complete localized essentials", () => {

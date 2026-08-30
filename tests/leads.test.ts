@@ -43,7 +43,22 @@ test("creates a localized handoff message", () => {
   const result = validateLead(validLead);
   assert.ok(result.value);
   const message = leadMessage(result.value!);
-  assert.match(message, /2/);
-  assert.match(message, /reading, math/);
+  assert.match(message, /2 класс/);
+  assert.match(message, /чтение и понимание текста, математика и задачи/);
   assert.match(message, /Бостандыкский/);
+});
+
+test("creates a Kazakh handoff message without technical option codes", () => {
+  const result = validateLead({
+    ...validLead,
+    locale: "kk",
+    learningLanguage: "both",
+    concerns: ["reading", "confidence"]
+  });
+  assert.ok(result.value);
+  const message = leadMessage(result.value!);
+  assert.match(message, /2 сынып/);
+  assert.match(message, /Қазақша және орысша/);
+  assert.match(message, /оқу және мәтінді түсіну, сенімділік және қателесуден қорқу/);
+  assert.doesNotMatch(message, /reading|confidence|both/);
 });

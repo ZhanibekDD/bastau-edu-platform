@@ -74,6 +74,8 @@ address { font-style: normal; }
 .hero-grid { display: grid; grid-template-columns: 1.18fr 0.82fr; align-items: center; gap: 80px; }
 .hero-copy { position: relative; z-index: 2; }
 .hero-copy h1 { max-width: 820px; margin-bottom: 30px; }
+.hero-copy h1 { font-size: clamp(3rem, 5.6vw, 5.3rem); }
+.header-contact { font-size: 0.82rem; font-weight: 800; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 .hero-lead { max-width: 690px; margin-bottom: 34px; font-size: clamp(1.1rem, 2vw, 1.35rem); line-height: 1.6; }
 .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
 .microcopy { display: flex; align-items: center; gap: 9px; margin: 22px 0 0 10px; color: var(--muted); font-size: 0.86rem; }
@@ -91,6 +93,9 @@ address { font-style: normal; }
 .profile-bars p strong { color: var(--ink); }
 .profile-bars i { display: block; height: 13px; overflow: hidden; background: #ebe7df; border-radius: 20px; }
 .profile-bars b { display: block; height: 100%; border-radius: inherit; }
+.profile-level-1 { width: 58%; background: var(--sky); }
+.profile-level-2 { width: 78%; background: var(--orange); }
+.profile-level-3 { width: 46%; background: var(--lime); }
 .profile-note { padding-top: 20px; border-top: 1px dashed var(--line); font-size: 0.78rem; }
 .pencil-line { position: absolute; right: 22px; bottom: 8px; font-family: cursive; font-size: 2.5rem; transform: rotate(-20deg); }
 .fact-strip { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 110px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -264,11 +269,12 @@ address { font-style: normal; }
   .container { width: min(calc(100% - 28px), var(--max)); }
   .section-pad { padding: 78px 0; }
   .site-header .button-small { display: none; }
+  .header-contact { display: none; }
   .header-inner { min-height: 68px; }
   .brand small { display: none; }
   .hero { padding-top: 70px; }
   .hero-grid { gap: 55px; }
-  .hero-copy h1 { font-size: clamp(3rem, 15vw, 4.5rem); }
+  .hero-copy h1 { font-size: clamp(2.8rem, 12vw, 4rem); }
   .hero-actions .button { width: 100%; }
   .profile-card { min-height: 420px; padding: 38px 24px 28px; box-shadow: 10px 12px 0 var(--lime); }
   .profile-card h2 { font-size: 1.85rem; }

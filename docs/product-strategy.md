@@ -21,7 +21,7 @@ sell an abstract “individual approach” or guarantee grades.
 
 - Homepage in Russian and Kazakh
 - Free preliminary diagnostic funnel
-- Six commercial search landing pages per language
+- Nine commercial search landing pages per language
 - Webhook/CRM handoff with WhatsApp fallback
 - SEO infrastructure and analytics hooks
 - Honest placeholders for missing address, team, price, and proof
@@ -37,6 +37,14 @@ sell an abstract “individual approach” or guarantee grades.
 - Whether meals are included
 - Real parent reviews and consent for child progress examples
 - Legal entity details and privacy contact
+
+## Deployment acceptance
+
+- Production canonical, hreflang, Open Graph, robots, and sitemap URLs use the real domain
+- Russian and Kazakh language switching keeps the matching commercial intent
+- A form cannot report a production success unless a webhook or WhatsApp fallback is configured
+- GTM events are visible only after a real `NEXT_PUBLIC_GTM_ID` is supplied
+- Netlify production branch is the branch that contains the latest approved commit
 
 ## Event model
 

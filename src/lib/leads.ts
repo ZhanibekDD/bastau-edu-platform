@@ -23,6 +23,39 @@ export interface ValidationResult {
   errors: string[];
 }
 
+const gradeLabels: Record<Locale, Record<string, string>> = {
+  ru: { preschool: "Подготовка к школе", "1": "1 класс", "2": "2 класс", "3": "3 класс", "4": "4 класс" },
+  kk: { preschool: "Мектепке дайындық", "1": "1 сынып", "2": "2 сынып", "3": "3 сынып", "4": "4 сынып" }
+};
+
+const languageLabels: Record<Locale, Record<string, string>> = {
+  ru: { ru: "Русский", kk: "Казахский", both: "Русский и казахский" },
+  kk: { ru: "Орысша", kk: "Қазақша", both: "Қазақша және орысша" }
+};
+
+const concernLabels: Record<Locale, Record<string, string>> = {
+  ru: {
+    reading: "чтение и понимание текста",
+    math: "математика и задачи",
+    writing: "письмо и диктант",
+    homework: "самостоятельное выполнение уроков",
+    attention: "внимание и завершение задания",
+    confidence: "уверенность и страх ошибок"
+  },
+  kk: {
+    reading: "оқу және мәтінді түсіну",
+    math: "математика және есептер",
+    writing: "жазу және диктант",
+    homework: "үй тапсырмасын өз бетінше орындау",
+    attention: "зейін және тапсырманы аяқтау",
+    confidence: "сенімділік және қателесуден қорқу"
+  }
+};
+
+function labelFor(map: Record<Locale, Record<string, string>>, locale: Locale, value: string) {
+  return map[locale][value] || value || "—";
+}
+
 function cleanText(value: unknown, maxLength: number) {
   return typeof value === "string"
     ? value.replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, maxLength)
@@ -72,12 +105,16 @@ export function validateLead(input: unknown): ValidationResult {
 }
 
 export function leadMessage(lead: LeadInput) {
-  const concerns = lead.concerns.length ? lead.concerns.join(", ") : "—";
+  const grade = labelFor(gradeLabels, lead.locale, lead.grade);
+  const learningLanguage = labelFor(languageLabels, lead.locale, lead.learningLanguage);
+  const concerns = lead.concerns.length
+    ? lead.concerns.map((value) => labelFor(concernLabels, lead.locale, value)).join(", ")
+    : "—";
   if (lead.locale === "kk") {
     return [
       "Сәлеметсіз бе! Балама тегін алдын ала диагностика керек.",
-      `Сыныбы/жасы: ${lead.grade || "—"}`,
-      `Оқу тілі: ${lead.learningLanguage || "—"}`,
+      `Сыныбы/жасы: ${grade}`,
+      `Оқу тілі: ${learningLanguage}`,
       `Қиындықтар: ${concerns}`,
       `Аудан/мектеп маңы: ${lead.district || "—"}`
     ].join("\n");
@@ -85,8 +122,8 @@ export function leadMessage(lead: LeadInput) {
 
   return [
     "Здравствуйте! Нужна бесплатная предварительная диагностика ребёнка.",
-    `Класс/возраст: ${lead.grade || "—"}`,
-    `Язык обучения: ${lead.learningLanguage || "—"}`,
+    `Класс/возраст: ${grade}`,
+    `Язык обучения: ${learningLanguage}`,
     `Трудности: ${concerns}`,
     `Район/школа: ${lead.district || "—"}`
   ].join("\n");

@@ -3,15 +3,22 @@ import type { Locale } from "@/lib/i18n";
 import { homeCopy } from "@/lib/content";
 import { siteConfig } from "@/lib/site";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { TrackedLink } from "@/components/tracked-link";
+import { whatsappUrl } from "@/lib/site";
 
 export function SiteHeader({ locale, alternateHref }: { locale: Locale; alternateHref?: string }) {
   const copy = homeCopy[locale];
+  const whatsappHref = whatsappUrl(
+    locale === "ru"
+      ? "Здравствуйте! Хочу уточнить формат занятий в OQY BALAM."
+      : "Сәлеметсіз бе! OQY BALAM сабақ форматын нақтылағым келеді."
+  );
 
   return (
     <header className="site-header">
       <div className="container header-inner">
         <Link className="brand" href={`/${locale}`} aria-label={`${siteConfig.brandName} — главная`}>
-          <span className="brand-mark" aria-hidden="true">B</span>
+          <span className="brand-mark" aria-hidden="true">O</span>
           <span>
             <strong>{siteConfig.brandName}</strong>
             <small>{locale === "ru" ? "учёба без пробелов" : "оқудағы олқылықсыз"}</small>
@@ -24,6 +31,7 @@ export function SiteHeader({ locale, alternateHref }: { locale: Locale; alternat
         </nav>
         <div className="header-actions">
           <LanguageSwitcher locale={locale} alternateHref={alternateHref} />
+          {whatsappHref ? <TrackedLink className="header-contact" href={whatsappHref} event="whatsapp_open" newTab>WhatsApp</TrackedLink> : null}
           <Link className="button button-small button-dark" href={`/${locale}/diagnostika`}>
             {copy.nav.diagnosis}
           </Link>

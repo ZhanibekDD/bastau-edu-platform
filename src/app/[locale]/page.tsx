@@ -59,7 +59,7 @@ export default async function HomePage({ params }: PageProps) {
             <p className="microcopy"><span aria-hidden="true">✓</span>{copy.heroNote}</p>
           </div>
           <div className="profile-visual">
-            <div className="paper-tab">Bastau • 01</div>
+            <div className="paper-tab">{siteConfig.brandName} • 01</div>
             <div className="profile-card">
               <span className="card-kicker">{copy.diagnosticCard.label}</span>
               <h2>{copy.diagnosticCard.title}</h2>
@@ -67,7 +67,7 @@ export default async function HomePage({ params }: PageProps) {
                 {copy.diagnosticCard.bars.map(([label, value], index) => (
                   <div key={label}>
                     <p><span>{label}</span><strong>{value}</strong></p>
-                    <i><b style={{ width: value, background: index === 1 ? "var(--orange)" : "var(--lime)" }} /></i>
+                    <i><b className={`profile-level profile-level-${index + 1}`} /></i>
                   </div>
                 ))}
               </div>

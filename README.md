@@ -1,4 +1,4 @@
-# Bastau Edu Platform
+# OQY BALAM education platform
 
 Bilingual lead-generation and SEO platform for primary education, after-school
 care, tutoring, and learning diagnostics in Almaty.
@@ -12,6 +12,7 @@ care, tutoring, and learning diagnostics in Almaty.
 - Dynamic sitemap, robots.txt, metadata, JSON-LD, and social metadata
 - Health endpoint and CI quality gate
 - Plesk-compatible self-hosted Node.js build
+- Netlify configuration for the official Next.js runtime
 
 ## Local setup
 
@@ -31,6 +32,22 @@ CRM, n8n, Make, or another internal endpoint. When the webhook is absent or
 temporarily fails, the form offers a prefilled WhatsApp handoff instead of losing
 the parent.
 
+`NEXT_PUBLIC_SITE_URL` must contain the public production domain. Netlify also
+provides `URL` automatically; the application uses it as a safe fallback so
+canonical URLs never point to localhost in a deployed build.
+
+## Netlify deployment
+
+1. Connect the repository and select the production branch.
+2. Leave **Base directory** and **Package directory** empty.
+3. Use **Build command** `npm run build` and **Publish directory** `.next`.
+4. Add the real business environment variables from `.env.example`.
+5. Trigger **Clear cache and deploy site** after changing build settings.
+6. Verify `/ru`, `/kk`, `/api/health`, `/robots.txt`, and `/sitemap.xml`.
+
+The committed `netlify.toml` keeps these build settings consistent. A successful
+deploy is not launch-ready until a real phone or CRM webhook is configured.
+
 ## Quality gate
 
 ```bash
@@ -46,5 +63,5 @@ npm run check
 5. Start with `npm start` and expose the port through Plesk's Node.js proxy.
 6. Verify `/api/health`, `/robots.txt`, `/sitemap.xml`, `/ru`, and `/kk`.
 
-Do not publish until the launch checklist in `docs/product-strategy.md` has real
+Do not advertise until the launch checklist in `docs/product-strategy.md` has real
 business facts and evidence.

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/json-ld";
+import { PageTracker } from "@/components/page-tracker";
 import { findServiceBySlug, serviceHref, services } from "@/lib/content";
 import { isLocale, locales, type Locale } from "@/lib/i18n";
 import { absoluteUrl } from "@/lib/site";
@@ -48,6 +49,7 @@ export default async function ServicePage({ params }: PageProps) {
   return (
     <>
       <JsonLd data={faqSchema} />
+      <PageTracker event="service_view" params={{ locale, service: service.id }} />
       <section className="service-hero section-pad">
         <div className="container service-hero-grid">
           <div><span className="eyebrow">{service.eyebrow[locale]} • Алматы</span><h1>{service.title[locale]}</h1><p className="hero-lead">{service.description[locale]}</p><div className="hero-actions"><Link className="button button-primary" href={`/${locale}/diagnostika`}>{locale === "ru" ? "Пройти бесплатную диагностику" : "Тегін диагностикадан өту"}</Link><Link className="button button-ghost" href={`/${locale}#programs`}>{locale === "ru" ? "Другие программы" : "Басқа бағдарламалар"}</Link></div></div>

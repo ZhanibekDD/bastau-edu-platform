@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Bastau — учёба без пробелов",
-    short_name: "Bastau",
+    name: "OQY BALAM — начальная школа без пробелов",
+    short_name: "OQY BALAM",
     description: "Диагностика и помощь детям 1–4 классов в Алматы",
     start_url: "/ru",
     display: "standalone",
