@@ -23,6 +23,7 @@ sell an abstract “individual approach” or guarantee grades.
 - Free preliminary diagnostic funnel
 - Nine commercial search landing pages per language
 - Webhook/CRM handoff with WhatsApp fallback
+- Optional persistent first-party lead queue for the long-running Node host
 - SEO infrastructure and analytics hooks
 - Honest placeholders for missing address, team, price, and proof
 - Six problem-intent SEO guides and three free parent-resource entry points
@@ -95,6 +96,19 @@ The first landing path, referrer hostname, and `utm_source`, `utm_medium`, and
 `utm_campaign` are retained for the browser session and attached to a submitted
 lead. Do not store full referrer URLs, browsing history, child names, or school
 class letters. A missing or blocked session store must never break the funnel.
+
+## Internal lead queue
+
+When the application runs on a persistent Node/Plesk host, a validated lead may
+be written to SQLite before optional external delivery. The database path must
+be absolute, writable by the application user, outside the release directory,
+and backed up. SQLite must not be treated as persistent storage on Netlify.
+
+The queue is protected by a server-only token and an HttpOnly session. It shows
+only unprocessed leads, never logs payloads, and removes the honeypot field before
+storage. Repeated delivery of one browser submission ID must resolve to the same
+record. A retention period, backup policy, and responsible operator remain launch
+facts that the business owner must explicitly choose.
 
 ## Funnel recovery
 

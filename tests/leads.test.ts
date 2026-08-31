@@ -3,6 +3,7 @@ import test from "node:test";
 import { leadMessage, normalizePhone, validateLead } from "../src/lib/leads";
 
 const validLead = {
+  submissionId: "9d3f0c40-e2f8-4ce8-8d71-6c10d01a8f92",
   kind: "diagnostic",
   locale: "ru",
   parentName: "Айдана",

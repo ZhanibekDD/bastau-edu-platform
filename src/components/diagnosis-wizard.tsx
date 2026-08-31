@@ -123,6 +123,7 @@ export function DiagnosisWizard({ locale }: { locale: Locale }) {
   const [draftReady, setDraftReady] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const mountedRef = useRef(false);
+  const submissionIdRef = useRef("");
   const profile = useMemo(() => buildDiagnosticProfile(locale, form.concerns), [form.concerns, locale]);
 
   useEffect(() => {
@@ -186,6 +187,7 @@ export function DiagnosisWizard({ locale }: { locale: Locale }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!submissionIdRef.current) submissionIdRef.current = crypto.randomUUID();
     setStatus("loading");
     setErrorKind(null);
     setWhatsappLink(null);
@@ -196,6 +198,7 @@ export function DiagnosisWizard({ locale }: { locale: Locale }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
+          submissionId: submissionIdRef.current,
           ...readAttribution(),
           kind: "diagnostic",
           locale,
@@ -204,7 +207,7 @@ export function DiagnosisWizard({ locale }: { locale: Locale }) {
       });
       const result = (await response.json()) as {
         ok?: boolean;
-        mode?: "webhook" | "whatsapp" | "preview";
+        mode?: "webhook" | "stored" | "whatsapp" | "preview";
         whatsappUrl?: string | null;
         errors?: string[];
       };
@@ -225,7 +228,7 @@ export function DiagnosisWizard({ locale }: { locale: Locale }) {
       setStatus("success");
       setStep(5);
       clearDiagnosticDraft();
-      if (result.mode === "webhook") {
+      if (result.mode === "webhook" || result.mode === "stored") {
         track("lead_submit", { locale, source: window.location.pathname });
       }
     } catch {
@@ -329,7 +332,7 @@ export function DiagnosisWizard({ locale }: { locale: Locale }) {
             <h2>{t.successTitle}</h2>
             <p>{t.successText}</p>
             {whatsappLink ? <a className="button button-primary button-wide" href={whatsappLink} target="_blank" rel="noreferrer" onClick={() => track("whatsapp_open", { locale })}>{t.whatsapp}</a> : <p className="success-note">{t.done}</p>}
-            <button className="text-button" type="button" onClick={() => { clearDiagnosticDraft(); setForm(initialState); setStep(0); setStatus("idle"); setErrorKind(null); }}>{t.restart}</button>
+            <button className="text-button" type="button" onClick={() => { clearDiagnosticDraft(); submissionIdRef.current = ""; setForm(initialState); setStep(0); setStatus("idle"); setErrorKind(null); }}>{t.restart}</button>
           </div>
         ) : null}
         </div>

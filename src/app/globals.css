@@ -304,6 +304,33 @@ address { font-style: normal; }
 .legal-page h2 { margin: 42px 0 14px; font-size: 1.8rem; }
 .legal-page p { font-size: 1.04rem; line-height: 1.75; }
 
+.admin-page { min-height: 100vh; padding: 70px 20px; background: var(--cream); }
+.admin-login-card, .admin-config-card { width: min(100%, 620px); margin: 5vh auto 0; padding: 42px; background: var(--paper); border: 3px solid var(--ink); border-radius: 28px 8px 28px 8px; box-shadow: 10px 11px 0 var(--lime); }
+.admin-login-card h1, .admin-config-card h1 { margin: 8px 0 18px; font-size: clamp(2.2rem, 5vw, 3.6rem); }
+.admin-login-card label { display: grid; gap: 9px; margin: 28px 0 18px; color: var(--ink-soft); font-size: 0.82rem; font-weight: 800; }
+.admin-login-card input { min-height: 54px; padding: 0 15px; background: white; border: 2px solid var(--line); border-radius: 11px; }
+.admin-login-card input:focus { outline: 3px solid var(--lime); border-color: var(--ink); }
+.admin-config-card code { padding: 2px 5px; background: var(--cream); border-radius: 4px; }
+.admin-queue-shell { width: min(100%, 1120px); margin: 0 auto; }
+.admin-queue-heading { display: flex; align-items: start; justify-content: space-between; gap: 30px; margin-bottom: 42px; }
+.admin-queue-heading h1 { margin: 7px 0 12px; font-size: clamp(2.5rem, 6vw, 5rem); }
+.admin-queue-heading p { margin: 0; }
+.admin-lead-list { display: grid; gap: 20px; }
+.admin-lead-card { padding: 30px; background: var(--paper); border: 2px solid var(--ink); border-radius: 18px; box-shadow: 6px 7px 0 var(--sky); }
+.admin-lead-topline { display: flex; justify-content: space-between; gap: 20px; color: var(--muted); font-size: 0.78rem; font-weight: 800; }
+.admin-status { padding: 5px 10px; color: var(--ink); background: var(--lime); border-radius: 99px; }
+.admin-lead-card h2 { margin: 20px 0 4px; font-size: 2rem; }
+.admin-phone { display: inline-block; margin-bottom: 24px; color: var(--orange); font-size: 1.2rem; font-weight: 850; }
+.admin-lead-card dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 0; }
+.admin-lead-card dl > div { padding: 14px; background: var(--cream); border-radius: 10px; }
+.admin-lead-card dl .full { grid-column: 1 / -1; }
+.admin-lead-card dt { margin-bottom: 5px; color: var(--muted); font-size: 0.7rem; font-weight: 850; text-transform: uppercase; letter-spacing: 0.06em; }
+.admin-lead-card dd { margin: 0; overflow-wrap: anywhere; font-weight: 700; }
+.admin-lead-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--line); }
+.admin-empty { padding: 60px 30px; text-align: center; background: var(--paper); border: 2px dashed var(--line); border-radius: 18px; }
+.admin-empty strong { font-size: 1.4rem; }
+.admin-empty p { margin: 8px 0 0; }
+
 @media (max-width: 1020px) {
   .desktop-nav { display: none; }
   .hero-grid, .service-hero-grid { grid-template-columns: 1fr; }
@@ -358,6 +385,13 @@ address { font-style: normal; }
   .form-grid { grid-template-columns: 1fr; }
   .form-grid .full { grid-column: auto; }
   .wizard-actions .button { padding: 0 18px; }
+  .admin-page { padding: 36px 14px; }
+  .admin-login-card, .admin-config-card { padding: 28px 22px; }
+  .admin-queue-heading { display: grid; }
+  .admin-lead-card { padding: 22px 18px; }
+  .admin-lead-card dl { grid-template-columns: 1fr 1fr; }
+  .admin-lead-actions { flex-direction: column; }
+  .admin-lead-actions .button { width: 100%; }
   .service-hero { padding-top: 82px; }
   .service-promise { box-shadow: 8px 9px 0 var(--orange); }
   .compact-card { flex-direction: column; align-items: flex-start; padding: 34px 24px; }

@@ -8,3 +8,6 @@ build/
 npm-debug.log*
 *.tsbuildinfo
 .DS_Store
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getLeadStorageStatus, markLeadProcessed, saveLead } from "@/lib/lead-store";
 import { leadMessage, validateLead } from "@/lib/leads";
 import { whatsappUrl } from "@/lib/site";
 
@@ -87,6 +88,18 @@ export async function POST(request: NextRequest) {
   const lead = validation.value;
   const message = leadMessage(lead);
   const fallback = whatsappUrl(message);
+  const storageStatus = getLeadStorageStatus();
+  let storedId = "";
+  let storageFailed = false;
+
+  if (storageStatus.configured) {
+    try {
+      storedId = saveLead(lead).id;
+    } catch {
+      storageFailed = true;
+      console.error("Lead storage failed");
+    }
+  }
 
   try {
     const delivered = await deliverToWebhook({
@@ -95,18 +108,29 @@ export async function POST(request: NextRequest) {
       ...lead,
       website: undefined
     });
+    if (delivered && storedId) {
+      try {
+        markLeadProcessed(storedId);
+      } catch {
+        console.error("Stored lead status update failed");
+      }
+    }
 
-    if (!delivered && !fallback && process.env.NODE_ENV === "production") {
-      return NextResponse.json({ ok: false, errors: ["delivery_not_configured"] }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    if (!delivered && !storedId && !fallback && process.env.NODE_ENV === "production") {
+      return NextResponse.json(
+        { ok: false, errors: [storageFailed ? "delivery_failed" : "delivery_not_configured"] },
+        { status: storageFailed ? 502 : 503, headers: { "Cache-Control": "no-store" } }
+      );
     }
 
     return NextResponse.json(
-      { ok: true, mode: delivered ? "webhook" : fallback ? "whatsapp" : "preview", whatsappUrl: delivered ? null : fallback },
+      { ok: true, mode: delivered ? "webhook" : storedId ? "stored" : fallback ? "whatsapp" : "preview", whatsappUrl: delivered || storedId ? null : fallback },
       { headers: { "Cache-Control": "no-store" } }
     );
   } catch (error) {
     // Do not log payloads or phone numbers. Only operational delivery status.
     console.error("Lead delivery failed", error instanceof Error ? error.message : "unknown error");
+    if (storedId) return NextResponse.json({ ok: true, mode: "stored", whatsappUrl: null }, { headers: { "Cache-Control": "no-store" } });
     if (fallback) return NextResponse.json({ ok: true, mode: "whatsapp", whatsappUrl: fallback }, { headers: { "Cache-Control": "no-store" } });
     return NextResponse.json({ ok: false, errors: ["delivery_failed"] }, { status: 502, headers: { "Cache-Control": "no-store" } });
   }

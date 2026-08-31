@@ -4,6 +4,7 @@ export const leadKinds = ["diagnostic", "callback"] as const;
 export type LeadKind = (typeof leadKinds)[number];
 
 export interface LeadInput {
+  submissionId: string;
   kind: LeadKind;
   locale: Locale;
   parentName: string;
@@ -93,6 +94,7 @@ export function validateLead(input: unknown): ValidationResult {
     : [];
 
   const value: LeadInput = {
+    submissionId: cleanText(raw.submissionId, 64),
     kind,
     locale,
     parentName: cleanText(raw.parentName, 80),
@@ -116,6 +118,7 @@ export function validateLead(input: unknown): ValidationResult {
   const phoneDigits = phone.replace(/\D/g, "");
 
   if (value.website) errors.push("spam");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value.submissionId)) errors.push("submissionId");
   if (phoneDigits.length < 10 || phoneDigits.length > 15) errors.push("phone");
   if (!value.consent) errors.push("consent");
   if (kind === "diagnostic" && !gradeLabels[locale][value.grade]) errors.push("grade");
@@ -127,29 +130,33 @@ export function validateLead(input: unknown): ValidationResult {
 }
 
 export function leadMessage(lead: LeadInput) {
-  const grade = labelFor(gradeLabels, lead.locale, lead.grade);
-  const learningLanguage = labelFor(languageLabels, lead.locale, lead.learningLanguage);
-  const concerns = lead.concerns.length
-    ? lead.concerns.map((value) => labelFor(concernLabels, lead.locale, value)).join(", ")
-    : "—";
-  const preferredTime = labelFor(preferredTimeLabels, lead.locale, lead.preferredTime);
+  const labels = localizedLeadDetails(lead);
   if (lead.locale === "kk") {
     return [
       "Сәлеметсіз бе! Балама тегін алдын ала диагностика керек.",
-      `Сыныбы/жасы: ${grade}`,
-      `Оқу тілі: ${learningLanguage}`,
-      `Қиындықтар: ${concerns}`,
+      `Сыныбы/жасы: ${labels.grade}`,
+      `Оқу тілі: ${labels.learningLanguage}`,
+      `Қиындықтар: ${labels.concerns.join(", ") || "—"}`,
       `Аудан/мектеп маңы: ${lead.district || "—"}`,
-      `Ыңғайлы уақыт: ${preferredTime}`
+      `Ыңғайлы уақыт: ${labels.preferredTime}`
     ].join("\n");
   }
 
   return [
     "Здравствуйте! Нужна бесплатная предварительная диагностика ребёнка.",
-    `Класс/возраст: ${grade}`,
-    `Язык обучения: ${learningLanguage}`,
-    `Трудности: ${concerns}`,
+    `Класс/возраст: ${labels.grade}`,
+    `Язык обучения: ${labels.learningLanguage}`,
+    `Трудности: ${labels.concerns.join(", ") || "—"}`,
     `Район/школа: ${lead.district || "—"}`,
-    `Удобное время: ${preferredTime}`
+    `Удобное время: ${labels.preferredTime}`
   ].join("\n");
+}
+
+export function localizedLeadDetails(lead: Pick<LeadInput, "locale" | "grade" | "learningLanguage" | "concerns" | "preferredTime">) {
+  return {
+    grade: labelFor(gradeLabels, lead.locale, lead.grade),
+    learningLanguage: labelFor(languageLabels, lead.locale, lead.learningLanguage),
+    concerns: lead.concerns.map((value) => labelFor(concernLabels, lead.locale, value)),
+    preferredTime: labelFor(preferredTimeLabels, lead.locale, lead.preferredTime)
+  };
 }

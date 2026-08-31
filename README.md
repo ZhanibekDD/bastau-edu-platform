@@ -9,6 +9,7 @@ care, tutoring, and learning diagnostics in Almaty.
 - Conversion-focused homepage and commercial landing pages
 - Preliminary diagnostic funnel
 - Validated CRM webhook with WhatsApp fallback
+- Optional persistent SQLite lead queue and protected admin inbox for Plesk
 - Dynamic sitemap, robots.txt, metadata, JSON-LD, and social metadata
 - Health endpoint and CI quality gate
 - Plesk-compatible self-hosted Node.js build
@@ -37,6 +38,23 @@ the parent.
 `NEXT_PUBLIC_SITE_URL` must contain the public production domain. Netlify also
 provides `URL` automatically; the application uses it as a safe fallback so
 canonical URLs never point to localhost in a deployed build.
+
+### Persistent lead queue
+
+For a long-running Node.js/Plesk deployment, set `LEAD_STORAGE_PATH` to an
+absolute writable path outside the application release directory and set a
+random `ADMIN_API_TOKEN` of at least 24 characters. Generate one without placing
+it in source control, for example with `openssl rand -hex 32`. The protected queue
+is available at `/admin/leads`; it shows oldest unprocessed leads first and lets
+an operator call, open WhatsApp, or mark a lead as processed.
+
+Set `LEAD_RETENTION_DAYS` only after choosing the real retention period. Cleanup
+deletes processed records only. A retry with the same browser submission ID is
+idempotent and does not create a second lead.
+
+SQLite is intentionally disabled when `NETLIFY=true`, because a serverless
+function filesystem is not durable. On Netlify, configure a real WhatsApp number
+or `LEAD_WEBHOOK_URL`; do not point `LEAD_STORAGE_PATH` at `/tmp`.
 
 ## Netlify deployment
 
