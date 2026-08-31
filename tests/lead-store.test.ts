@@ -34,6 +34,10 @@ test("rejects SQLite storage on ephemeral Netlify and relative paths", () => {
     getLeadStorageStatus({ LEAD_STORAGE_PATH: "/data/leads.sqlite", NETLIFY: "true" }),
     { configured: false, reason: "ephemeral_platform" }
   );
+  assert.deepEqual(
+    getLeadStorageStatus({ URL: "https://temporary-site.netlify.app" }),
+    { configured: false, reason: "ephemeral_platform" }
+  );
 });
 
 test("stores a sanitized lead and removes it from the pending queue", () => {

@@ -22,10 +22,22 @@ type Environment = Record<string, string | undefined>;
 
 const databases = new Map<string, SQLiteDatabase>();
 
+function isEphemeralServerless(environment: Environment) {
+  if (environment.NETLIFY === "true" || environment.AWS_LAMBDA_FUNCTION_NAME || environment.LAMBDA_TASK_ROOT) return true;
+  return [environment.URL, environment.DEPLOY_URL, environment.DEPLOY_PRIME_URL].some((value) => {
+    if (!value) return false;
+    try {
+      return new URL(value).hostname.endsWith(".netlify.app");
+    } catch {
+      return false;
+    }
+  });
+}
+
 export function getLeadStorageStatus(environment: Environment = process.env): LeadStorageStatus {
+  if (isEphemeralServerless(environment)) return { configured: false, reason: "ephemeral_platform" };
   const storagePath = environment.LEAD_STORAGE_PATH?.trim();
   if (!storagePath) return { configured: false, reason: "missing_path" };
-  if (environment.NETLIFY === "true") return { configured: false, reason: "ephemeral_platform" };
   if (!isAbsolute(storagePath)) return { configured: false, reason: "invalid_path" };
   return { configured: true, reason: "ready" };
 }
