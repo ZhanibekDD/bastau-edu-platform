@@ -8,6 +8,7 @@ care, tutoring, and learning diagnostics in Almaty.
 - Separate Russian and Kazakh routes
 - Conversion-focused homepage and commercial landing pages
 - Preliminary diagnostic funnel
+- Shareable, printable diagnostic passport without contact data
 - Validated CRM webhook with WhatsApp fallback
 - Optional persistent SQLite lead queue and protected admin inbox for Plesk
 - Dynamic sitemap, robots.txt, metadata, JSON-LD, and social metadata
@@ -73,7 +74,9 @@ details. Submitted leads include a preferred time and session-scoped campaign
 attribution so advertising can be measured without storing browsing history.
 Non-contact diagnostic choices are also retained only for the current browser
 session, allowing a parent to recover from a refresh without storing their name
-or phone number.
+or phone number. A parent may open a separate no-index result link and print or
+share the preliminary passport; its URL contains only grade, learning language,
+and selected educational concerns.
 
 The committed `netlify.toml` keeps these build settings consistent. A successful
 deploy is not launch-ready until a real phone or CRM webhook is configured.

@@ -8,6 +8,17 @@ export type DiagnosticProfile = {
   secondaryLabels: string[];
 };
 
+export type DiagnosticResult = {
+  grade: string;
+  gradeLabel: string;
+  learningLanguage: string;
+  learningLanguageLabel: string;
+  concerns: string[];
+  profile: DiagnosticProfile;
+};
+
+type ResultSearchParams = Record<string, string | string[] | undefined>;
+
 type ProfileCopy = Omit<DiagnosticProfile, "id" | "secondaryLabels"> & { label: string };
 
 const profiles: Record<Locale, Record<string, ProfileCopy>> = {
@@ -88,6 +99,56 @@ const profiles: Record<Locale, Record<string, ProfileCopy>> = {
     }
   }
 };
+
+const gradeLabels: Record<Locale, Record<string, string>> = {
+  ru: { preschool: "Подготовка к школе", "1": "1 класс", "2": "2 класс", "3": "3 класс", "4": "4 класс" },
+  kk: { preschool: "Мектепке дайындық", "1": "1 сынып", "2": "2 сынып", "3": "3 сынып", "4": "4 сынып" }
+};
+
+const learningLanguageLabels: Record<Locale, Record<string, string>> = {
+  ru: { ru: "Русский", kk: "Казахский", both: "Русский и казахский" },
+  kk: { ru: "Орысша", kk: "Қазақша", both: "Қазақша және орысша" }
+};
+
+const concernIds = new Set(Object.keys(profiles.ru));
+
+export function diagnosticResultSlug(locale: Locale) {
+  return locale === "ru" ? "rezultat" : "natizhe";
+}
+
+export function buildDiagnosticResultHref(locale: Locale, input: Pick<DiagnosticResult, "grade" | "learningLanguage" | "concerns">) {
+  const params = new URLSearchParams({
+    grade: input.grade,
+    language: input.learningLanguage,
+    concerns: input.concerns.join(",")
+  });
+
+  return `/${locale}/diagnostika/${diagnosticResultSlug(locale)}?${params.toString()}`;
+}
+
+function firstString(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export function parseDiagnosticResult(locale: Locale, searchParams: ResultSearchParams): DiagnosticResult | null {
+  const grade = firstString(searchParams.grade) || "";
+  const learningLanguage = firstString(searchParams.language) || "";
+  const rawConcerns = firstString(searchParams.concerns) || "";
+  const concerns = [...new Set(rawConcerns.split(",").filter((value) => concernIds.has(value)))].slice(0, 6);
+
+  if (!gradeLabels[locale][grade] || !learningLanguageLabels[locale][learningLanguage] || concerns.length === 0) {
+    return null;
+  }
+
+  return {
+    grade,
+    gradeLabel: gradeLabels[locale][grade],
+    learningLanguage,
+    learningLanguageLabel: learningLanguageLabels[locale][learningLanguage],
+    concerns,
+    profile: buildDiagnosticProfile(locale, concerns)
+  };
+}
 
 export function buildDiagnosticProfile(locale: Locale, concerns: string[]): DiagnosticProfile {
   const localeProfiles = profiles[locale];

@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { Locale } from "@/lib/i18n";
 import { track } from "@/lib/analytics";
-import { buildDiagnosticProfile } from "@/lib/diagnostic-profile";
+import { buildDiagnosticProfile, buildDiagnosticResultHref } from "@/lib/diagnostic-profile";
 import { clearDiagnosticDraft, readDiagnosticDraft, saveDiagnosticDraft } from "@/lib/diagnostic-draft";
 import { readAttribution } from "@/lib/attribution";
 
@@ -29,6 +29,7 @@ const copy = {
     firstSteps: "Первые безопасные шаги",
     secondary: "Также важно обсудить",
     profileDisclaimer: "Точный план составляется только после короткого задания и наблюдения педагога.",
+    passport: "Открыть и распечатать паспорт",
     contactTitle: "Куда отправить профиль и предложить время?",
     name: "Ваше имя",
     phone: "Телефон или WhatsApp",
@@ -68,6 +69,7 @@ const copy = {
     firstSteps: "Алғашқы қауіпсіз қадамдар",
     secondary: "Сонымен бірге талқылау керек",
     profileDisclaimer: "Нақты жоспар қысқа тапсырма мен педагог бақылауынан кейін ғана жасалады.",
+    passport: "Паспортты ашу және басып шығару",
     contactTitle: "Профильді қайда жіберіп, уақыт ұсынамыз?",
     name: "Атыңыз",
     phone: "Телефон немесе WhatsApp",
@@ -125,6 +127,11 @@ export function DiagnosisWizard({ locale }: { locale: Locale }) {
   const mountedRef = useRef(false);
   const submissionIdRef = useRef("");
   const profile = useMemo(() => buildDiagnosticProfile(locale, form.concerns), [form.concerns, locale]);
+  const resultHref = useMemo(() => buildDiagnosticResultHref(locale, {
+    grade: form.grade,
+    learningLanguage: form.learningLanguage,
+    concerns: form.concerns
+  }), [form.concerns, form.grade, form.learningLanguage, locale]);
 
   useEffect(() => {
     const restoreTimer = window.setTimeout(() => {
@@ -308,6 +315,15 @@ export function DiagnosisWizard({ locale }: { locale: Locale }) {
             <ol>{profile.actions.map((action) => <li key={action}>{action}</li>)}</ol>
             {profile.secondaryLabels.length ? <div className="profile-secondary"><strong>{t.secondary}</strong><p>{profile.secondaryLabels.join(" • ")}</p></div> : null}
             <small>{t.profileDisclaimer}</small>
+            <a
+              className="button button-ghost profile-passport-link"
+              href={resultHref}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => track("diagnostic_result_open", { locale, grade: form.grade, priority: profile.id })}
+            >
+              {t.passport}
+            </a>
           </div>
         ) : null}
 

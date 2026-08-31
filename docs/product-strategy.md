@@ -54,6 +54,9 @@ sell an abstract “individual approach” or guarantee grades.
 | --- | --- | --- |
 | `diagnostic_start` | Parent opens or starts diagnosis | Start rate |
 | `diagnostic_complete` | Parent receives preliminary profile | Completion rate |
+| `diagnostic_result_open` | Parent opens the printable result passport | Result value rate |
+| `diagnostic_result_print` | Parent saves or prints the passport | High-intent result use |
+| `diagnostic_result_share` | Parent shares or copies the result link | Assisted referral intent |
 | `lead_submit` | Contact handoff succeeds | Visitor-to-lead |
 | `whatsapp_open` | WhatsApp fallback or CTA is opened | Assisted lead rate |
 | `phone_click` | Phone link is used | Call intent |
@@ -116,3 +119,8 @@ Grade, learning language, selected concerns, and the last completed diagnostic
 step may be retained only for the current browser session. Never persist parent
 name, phone, district, consent, or honeypot values. Clear the draft after a
 successful handoff or an explicit restart.
+
+The optional result passport is a no-index page whose link contains only the
+validated grade, learning language, and educational concern identifiers. It must
+never include a child name, parent name, phone, district, campaign attribution,
+or a clinical conclusion.

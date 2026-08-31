@@ -1,6 +1,9 @@
 export type AnalyticsEvent =
   | "diagnostic_start"
   | "diagnostic_complete"
+  | "diagnostic_result_open"
+  | "diagnostic_result_print"
+  | "diagnostic_result_share"
   | "lead_submit"
   | "whatsapp_open"
   | "phone_click"
