@@ -5,6 +5,7 @@ import { Analytics } from "@/components/analytics";
 import { AttributionCapture } from "@/components/attribution-capture";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { MobileDiagnosticCta } from "@/components/mobile-diagnostic-cta";
 import { isLocale, locales, type Locale } from "@/lib/i18n";
 import { siteConfig } from "@/lib/site";
 import "../globals.css";
@@ -45,6 +46,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <SiteHeader locale={locale} />
         <main id="main">{children}</main>
         <SiteFooter locale={locale} />
+        <MobileDiagnosticCta locale={locale} />
         <AttributionCapture />
         <Analytics />
       </body>

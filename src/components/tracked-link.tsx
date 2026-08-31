@@ -8,13 +8,15 @@ export function TrackedLink({
   event,
   children,
   className,
-  newTab = false
+  newTab = false,
+  params = {}
 }: {
   href: string;
   event: AnalyticsEvent;
   children: ReactNode;
   className?: string;
   newTab?: boolean;
+  params?: Record<string, unknown>;
 }) {
   return (
     <a
@@ -22,7 +24,7 @@ export function TrackedLink({
       className={className}
       target={newTab ? "_blank" : undefined}
       rel={newTab ? "noreferrer" : undefined}
-      onClick={() => track(event, { source: window.location.pathname })}
+      onClick={() => track(event, { ...params, source: window.location.pathname })}
     >
       {children}
     </a>

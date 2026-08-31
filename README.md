@@ -9,6 +9,7 @@ care, tutoring, and learning diagnostics in Almaty.
 - Conversion-focused homepage and commercial landing pages
 - Preliminary diagnostic funnel
 - Shareable, printable diagnostic passport without contact data
+- Mobile diagnostic CTA and placement-level funnel analytics
 - Validated CRM webhook with WhatsApp fallback
 - Optional persistent SQLite lead queue and protected admin inbox for Plesk
 - Dynamic sitemap, robots.txt, metadata, JSON-LD, and social metadata

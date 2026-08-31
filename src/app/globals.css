@@ -187,6 +187,7 @@ address { font-style: normal; }
 .footer-grid li a:hover { color: var(--lime); }
 .footer-config a { display: block; margin-bottom: 12px; font-size: 1.15rem; font-weight: 800; }
 .footer-bottom { display: flex; justify-content: space-between; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, 0.16); color: rgba(255, 255, 255, 0.48); font-size: 0.76rem; }
+.mobile-diagnostic-cta, .mobile-diagnostic-cta-spacer { display: none; }
 
 .wizard-section { min-height: 730px; background: var(--cream); }
 .wizard-shell { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 80px; align-items: start; }
@@ -411,6 +412,12 @@ address { font-style: normal; }
   .final-card { padding: 58px 22px; box-shadow: 8px 9px 0 var(--ink); }
   .footer-grid { grid-template-columns: 1fr; gap: 40px; }
   .footer-bottom { flex-direction: column; gap: 8px; }
+  .mobile-diagnostic-cta { position: fixed; z-index: 48; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 72px; padding: 10px 10px 10px 18px; color: white; background: var(--ink); border: 2px solid var(--paper); border-radius: 18px; box-shadow: 0 12px 35px rgba(23, 53, 47, 0.28); }
+  .mobile-diagnostic-cta strong, .mobile-diagnostic-cta small { display: block; }
+  .mobile-diagnostic-cta strong { font-size: 0.92rem; line-height: 1.2; }
+  .mobile-diagnostic-cta small { margin-top: 4px; color: rgba(255, 255, 255, 0.68); font-size: 0.7rem; }
+  .mobile-diagnostic-cta .button { flex: 0 0 auto; min-height: 46px; padding: 0 17px; color: var(--ink); }
+  .mobile-diagnostic-cta-spacer { display: block; height: calc(96px + env(safe-area-inset-bottom)); }
   .wizard-copy { text-align: center; }
   .wizard-copy > p { margin-left: auto; margin-right: auto; }
   .wizard-aside-card { margin: 35px auto 0; }
@@ -453,7 +460,7 @@ address { font-style: normal; }
 }
 
 @media print {
-  .site-header, .site-footer, .growth-hero, .growth-details, .compact-cta, .faq-section, .no-print { display: none !important; }
+  .site-header, .site-footer, .mobile-diagnostic-cta, .mobile-diagnostic-cta-spacer, .growth-hero, .growth-details, .compact-cta, .faq-section, .no-print { display: none !important; }
   .interactive-section { padding: 0; background: white; }
   .tool-shell, .practice-sheet { padding: 0; border: 0; box-shadow: none; }
   .practice-sheet .answer { visibility: hidden !important; }

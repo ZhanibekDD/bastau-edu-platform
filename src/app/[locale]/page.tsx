@@ -6,6 +6,7 @@ import { homeCopy, services, serviceHref } from "@/lib/content";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { findGrowthById, growthHref, type GrowthPageCopy } from "@/lib/growth-content";
 import { absoluteUrl, siteConfig } from "@/lib/site";
+import { TrackedLink } from "@/components/tracked-link";
 
 type PageProps = { params: Promise<{ locale: string }> };
 
@@ -58,7 +59,7 @@ export default async function HomePage({ params }: PageProps) {
             <h1>{copy.heroTitle}</h1>
             <p className="hero-lead">{copy.heroText}</p>
             <div className="hero-actions">
-              <Link className="button button-primary" href={`/${locale}/diagnostika`}>{copy.primaryCta}</Link>
+              <TrackedLink className="button button-primary" href={`/${locale}/diagnostika`} event="diagnostic_cta_click" params={{ placement: "home_hero", locale }}>{copy.primaryCta}</TrackedLink>
               <Link className="button button-ghost" href="#programs">{copy.secondaryCta}</Link>
             </div>
             <p className="microcopy"><span aria-hidden="true">✓</span>{copy.heroNote}</p>
@@ -108,7 +109,7 @@ export default async function HomePage({ params }: PageProps) {
           <div className="method-sticky">
             <span className="eyebrow eyebrow-light">{copy.methodEyebrow}</span>
             <h2>{copy.methodTitle}</h2>
-            <Link className="button button-light" href={`/${locale}/diagnostika`}>{copy.primaryCta}</Link>
+            <TrackedLink className="button button-light" href={`/${locale}/diagnostika`} event="diagnostic_cta_click" params={{ placement: "home_method", locale }}>{copy.primaryCta}</TrackedLink>
           </div>
           <ol className="method-list">
             {copy.methodSteps.map(([number, title, text]) => (
@@ -140,7 +141,7 @@ export default async function HomePage({ params }: PageProps) {
           <div><span className="eyebrow">{copy.diagnosisEyebrow}</span><h2>{copy.diagnosisTitle}</h2><p>{copy.diagnosisText}</p></div>
           <div className="diagnosis-checklist">
             {copy.diagnosisBenefits.map((item) => <div key={item}><span>✓</span>{item}</div>)}
-            <Link className="button button-dark button-wide" href={`/${locale}/diagnostika`}>{copy.primaryCta}</Link>
+            <TrackedLink className="button button-dark button-wide" href={`/${locale}/diagnostika`} event="diagnostic_cta_click" params={{ placement: "home_diagnostic", locale }}>{copy.primaryCta}</TrackedLink>
           </div>
         </div>
       </section>
@@ -175,7 +176,7 @@ export default async function HomePage({ params }: PageProps) {
         <div className="container final-card">
           <span className="final-doodle" aria-hidden="true">✦</span>
           <h2>{copy.finalTitle}</h2><p>{copy.finalText}</p>
-          <Link className="button button-primary" href={`/${locale}/diagnostika`}>{copy.primaryCta}</Link>
+          <TrackedLink className="button button-primary" href={`/${locale}/diagnostika`} event="diagnostic_cta_click" params={{ placement: "home_final", locale }}>{copy.primaryCta}</TrackedLink>
         </div>
       </section>
     </>

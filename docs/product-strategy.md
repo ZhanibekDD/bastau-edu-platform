@@ -54,6 +54,7 @@ sell an abstract “individual approach” or guarantee grades.
 | --- | --- | --- |
 | `diagnostic_start` | Parent opens or starts diagnosis | Start rate |
 | `diagnostic_complete` | Parent receives preliminary profile | Completion rate |
+| `diagnostic_cta_click` | Parent opens diagnosis from a measured CTA placement | CTA-to-start rate by placement |
 | `diagnostic_result_open` | Parent opens the printable result passport | Result value rate |
 | `diagnostic_result_print` | Parent saves or prints the passport | High-intent result use |
 | `diagnostic_result_share` | Parent shares or copies the result link | Assisted referral intent |

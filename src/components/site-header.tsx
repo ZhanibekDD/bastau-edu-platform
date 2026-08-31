@@ -35,9 +35,9 @@ export function SiteHeader({ locale, alternateHref }: { locale: Locale; alternat
         <div className="header-actions">
           <LanguageSwitcher locale={locale} alternateHref={alternateHref} />
           {whatsappHref ? <TrackedLink className="header-contact" href={whatsappHref} event="whatsapp_open" newTab>WhatsApp</TrackedLink> : null}
-          <Link className="button button-small button-dark" href={`/${locale}/diagnostika`}>
+          <TrackedLink className="button button-small button-dark" href={`/${locale}/diagnostika`} event="diagnostic_cta_click" params={{ placement: "header", locale }}>
             {copy.nav.diagnosis}
-          </Link>
+          </TrackedLink>
         </div>
       </div>
     </header>

@@ -4,6 +4,7 @@ export type AnalyticsEvent =
   | "diagnostic_result_open"
   | "diagnostic_result_print"
   | "diagnostic_result_share"
+  | "diagnostic_cta_click"
   | "lead_submit"
   | "whatsapp_open"
   | "phone_click"

@@ -38,7 +38,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         <div>
           <strong>{locale === "ru" ? "Родителям" : "Ата-аналарға"}</strong>
           <ul>
-            <li><Link href={`/${locale}/diagnostika`}>{copy.nav.diagnosis}</Link></li>
+            <li><TrackedLink href={`/${locale}/diagnostika`} event="diagnostic_cta_click" params={{ placement: "footer", locale }}>{copy.nav.diagnosis}</TrackedLink></li>
             {materialsPage ? <li><Link href={growthHref(materialsPage, locale)}>{copy.nav.materials}</Link></li> : null}
             {readinessPage ? <li><Link href={growthHref(readinessPage, locale)}>{readinessPage.navLabel[locale]}</Link></li> : null}
             {mathGenerator ? <li><Link href={growthHref(mathGenerator, locale)}>{mathGenerator.navLabel[locale]}</Link></li> : null}

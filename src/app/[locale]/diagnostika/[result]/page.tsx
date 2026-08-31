@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DiagnosticResultActions } from "@/components/diagnostic-result-actions";
 import { diagnosticResultSlug, parseDiagnosticResult } from "@/lib/diagnostic-profile";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { siteConfig } from "@/lib/site";
+import { TrackedLink } from "@/components/tracked-link";
 
 type PageProps = {
   params: Promise<{ locale: string; result: string }>;
@@ -111,7 +111,7 @@ export default async function DiagnosticResultPage({ params, searchParams }: Pag
 
           <section className="diagnostic-passport-cta no-print">
             <div><h2>{t.ctaTitle}</h2><p>{t.ctaText}</p></div>
-            <Link className="button button-dark" href={`/${locale}/diagnostika`}>{t.cta}</Link>
+            <TrackedLink className="button button-dark" href={`/${locale}/diagnostika`} event="diagnostic_cta_click" params={{ placement: "result_passport", locale, priority: result.profile.id }}>{t.cta}</TrackedLink>
           </section>
         </article>
       </div>
