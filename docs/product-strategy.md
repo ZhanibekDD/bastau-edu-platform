@@ -95,3 +95,10 @@ The first landing path, referrer hostname, and `utm_source`, `utm_medium`, and
 `utm_campaign` are retained for the browser session and attached to a submitted
 lead. Do not store full referrer URLs, browsing history, child names, or school
 class letters. A missing or blocked session store must never break the funnel.
+
+## Funnel recovery
+
+Grade, learning language, selected concerns, and the last completed diagnostic
+step may be retained only for the current browser session. Never persist parent
+name, phone, district, consent, or honeypot values. Clear the draft after a
+successful handoff or an explicit restart.

@@ -1,10 +1,11 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { Locale } from "@/lib/i18n";
 import { track } from "@/lib/analytics";
 import { buildDiagnosticProfile } from "@/lib/diagnostic-profile";
+import { clearDiagnosticDraft, readDiagnosticDraft, saveDiagnosticDraft } from "@/lib/diagnostic-draft";
 import { readAttribution } from "@/lib/attribution";
 
 const copy = {
@@ -36,7 +37,10 @@ const copy = {
     preferredTimes: [["morning", "Утро"], ["afternoon", "После обеда"], ["evening", "Вечер"], ["weekend", "Выходные"], ["unsure", "Пока не знаю"]],
     consent: "Согласен(на) на обработку контактных данных для ответа на заявку",
     privacy: "Политика конфиденциальности",
-    error: "Проверьте телефон и согласие на обработку данных.",
+    errorValidation: "Проверьте телефон, выбранное время и согласие на обработку данных.",
+    errorRateLimit: "Слишком много попыток. Подождите несколько минут и отправьте снова.",
+    errorDelivery: "Сервис отправки временно недоступен. Ваши ответы сохранены в этой вкладке — попробуйте немного позже.",
+    errorNetwork: "Не удалось связаться с сервером. Проверьте интернет и попробуйте снова.",
     successEyebrow: "Следующий шаг",
     successTitle: "Профиль сохранён",
     successText: "Мы получили исходную информацию. Следующий шаг — уточнить удобное время и проверить приоритетный навык на коротком задании.",
@@ -72,7 +76,10 @@ const copy = {
     preferredTimes: [["morning", "Таңертең"], ["afternoon", "Түстен кейін"], ["evening", "Кешке"], ["weekend", "Демалыс күндері"], ["unsure", "Әзірге білмеймін"]],
     consent: "Өтінімге жауап беру үшін байланыс деректерін өңдеуге келісемін",
     privacy: "Құпиялық саясаты",
-    error: "Телефонды және деректерді өңдеуге келісімді тексеріңіз.",
+    errorValidation: "Телефонды, ыңғайлы уақытты және деректерді өңдеуге келісімді тексеріңіз.",
+    errorRateLimit: "Әрекет тым көп. Бірнеше минут күтіп, қайта жіберіңіз.",
+    errorDelivery: "Жіберу қызметі уақытша қолжетімсіз. Жауаптарыңыз осы бетте сақталды — сәл кейінірек қайталап көріңіз.",
+    errorNetwork: "Серверге қосылу мүмкін болмады. Интернетті тексеріп, қайта көріңіз.",
     successEyebrow: "Келесі қадам",
     successTitle: "Профиль сақталды",
     successText: "Бастапқы ақпаратты алдық. Келесі қадам — ыңғайлы уақытты нақтылап, басым дағдыны қысқа тапсырмамен тексеру.",
@@ -111,8 +118,48 @@ export function DiagnosisWizard({ locale }: { locale: Locale }) {
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<FormState>(initialState);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [errorKind, setErrorKind] = useState<"validation" | "rate_limit" | "delivery" | "network" | null>(null);
   const [whatsappLink, setWhatsappLink] = useState<string | null>(null);
+  const [draftReady, setDraftReady] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const mountedRef = useRef(false);
   const profile = useMemo(() => buildDiagnosticProfile(locale, form.concerns), [form.concerns, locale]);
+
+  useEffect(() => {
+    const restoreTimer = window.setTimeout(() => {
+      const draft = readDiagnosticDraft();
+      if (draft) {
+        setForm((current) => ({
+          ...current,
+          grade: draft.grade,
+          learningLanguage: draft.learningLanguage,
+          concerns: draft.concerns
+        }));
+        setStep(draft.step);
+      }
+      setDraftReady(true);
+    }, 0);
+
+    return () => window.clearTimeout(restoreTimer);
+  }, []);
+
+  useEffect(() => {
+    if (!draftReady || status === "success") return;
+    saveDiagnosticDraft({
+      grade: form.grade,
+      learningLanguage: form.learningLanguage,
+      concerns: form.concerns,
+      step: Math.min(step, 3)
+    });
+  }, [draftReady, form.concerns, form.grade, form.learningLanguage, status, step]);
+
+  useEffect(() => {
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      return;
+    }
+    panelRef.current?.focus();
+  }, [step]);
 
   const canContinue = useMemo(() => {
     if (step === 0) return Boolean(form.grade);
@@ -140,6 +187,7 @@ export function DiagnosisWizard({ locale }: { locale: Locale }) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setStatus("loading");
+    setErrorKind(null);
     setWhatsappLink(null);
 
     try {
@@ -158,19 +206,41 @@ export function DiagnosisWizard({ locale }: { locale: Locale }) {
         ok?: boolean;
         mode?: "webhook" | "whatsapp" | "preview";
         whatsappUrl?: string | null;
+        errors?: string[];
       };
-      if (!response.ok || !result.ok) throw new Error("lead_failed");
+      if (!response.ok || !result.ok) {
+        const errors = result.errors || [];
+        setErrorKind(
+          errors.includes("rate_limit")
+            ? "rate_limit"
+            : errors.some((error) => error === "delivery_not_configured" || error === "delivery_failed")
+              ? "delivery"
+              : "validation"
+        );
+        setStatus("error");
+        return;
+      }
 
       setWhatsappLink(result.whatsappUrl || null);
       setStatus("success");
       setStep(5);
+      clearDiagnosticDraft();
       if (result.mode === "webhook") {
         track("lead_submit", { locale, source: window.location.pathname });
       }
     } catch {
+      setErrorKind("network");
       setStatus("error");
     }
   }
+
+  const errorMessage = errorKind === "rate_limit"
+    ? t.errorRateLimit
+    : errorKind === "delivery"
+      ? t.errorDelivery
+      : errorKind === "network"
+        ? t.errorNetwork
+        : t.errorValidation;
 
   return (
     <div className="wizard-shell">
@@ -190,12 +260,13 @@ export function DiagnosisWizard({ locale }: { locale: Locale }) {
           </div>
         ) : null}
 
+        <div className="wizard-panel" ref={panelRef} tabIndex={-1}>
         {step === 0 ? (
           <fieldset>
             <legend>{t.gradeTitle}</legend>
             <div className="option-grid">
               {t.grades.map(([value, label]) => (
-                <button type="button" className={form.grade === value ? "option selected" : "option"} key={value} onClick={() => setForm({ ...form, grade: value })}>{label}</button>
+                <button type="button" aria-pressed={form.grade === value} className={form.grade === value ? "option selected" : "option"} key={value} onClick={() => setForm({ ...form, grade: value })}>{label}</button>
               ))}
             </div>
           </fieldset>
@@ -206,7 +277,7 @@ export function DiagnosisWizard({ locale }: { locale: Locale }) {
             <legend>{t.languageTitle}</legend>
             <div className="option-grid three">
               {t.languages.map(([value, label]) => (
-                <button type="button" className={form.learningLanguage === value ? "option selected" : "option"} key={value} onClick={() => setForm({ ...form, learningLanguage: value })}>{label}</button>
+                <button type="button" aria-pressed={form.learningLanguage === value} className={form.learningLanguage === value ? "option selected" : "option"} key={value} onClick={() => setForm({ ...form, learningLanguage: value })}>{label}</button>
               ))}
             </div>
           </fieldset>
@@ -218,7 +289,7 @@ export function DiagnosisWizard({ locale }: { locale: Locale }) {
             <p className="field-hint">{t.concernHint}</p>
             <div className="option-grid concerns">
               {t.concerns.map(([value, label]) => (
-                <button type="button" className={form.concerns.includes(value) ? "option selected" : "option"} key={value} onClick={() => chooseConcern(value)}>{label}</button>
+                <button type="button" aria-pressed={form.concerns.includes(value)} className={form.concerns.includes(value) ? "option selected" : "option"} key={value} onClick={() => chooseConcern(value)}>{label}</button>
               ))}
             </div>
           </fieldset>
@@ -248,7 +319,7 @@ export function DiagnosisWizard({ locale }: { locale: Locale }) {
               <label className="honeypot" aria-hidden="true">Website<input tabIndex={-1} value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} autoComplete="off" /></label>
               <label className="check-label full"><input required type="checkbox" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} /><span>{t.consent}. <Link href={`/${locale}/privacy`} target="_blank">{t.privacy}</Link></span></label>
             </div>
-            {status === "error" ? <p className="form-error" role="alert">{t.error}</p> : null}
+            {status === "error" ? <p className="form-error" role="alert">{errorMessage}</p> : null}
           </fieldset>
         ) : null}
 
@@ -258,9 +329,10 @@ export function DiagnosisWizard({ locale }: { locale: Locale }) {
             <h2>{t.successTitle}</h2>
             <p>{t.successText}</p>
             {whatsappLink ? <a className="button button-primary button-wide" href={whatsappLink} target="_blank" rel="noreferrer" onClick={() => track("whatsapp_open", { locale })}>{t.whatsapp}</a> : <p className="success-note">{t.done}</p>}
-            <button className="text-button" type="button" onClick={() => { setForm(initialState); setStep(0); setStatus("idle"); }}>{t.restart}</button>
+            <button className="text-button" type="button" onClick={() => { clearDiagnosticDraft(); setForm(initialState); setStep(0); setStatus("idle"); setErrorKind(null); }}>{t.restart}</button>
           </div>
         ) : null}
+        </div>
 
         {step < 5 ? (
           <div className="wizard-actions">

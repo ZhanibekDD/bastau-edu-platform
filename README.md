@@ -53,6 +53,9 @@ personal data. Their only conversion path is the separate diagnostic flow.
 The diagnostic shows a localized preliminary priority before requesting contact
 details. Submitted leads include a preferred time and session-scoped campaign
 attribution so advertising can be measured without storing browsing history.
+Non-contact diagnostic choices are also retained only for the current browser
+session, allowing a parent to recover from a refresh without storing their name
+or phone number.
 
 The committed `netlify.toml` keeps these build settings consistent. A successful
 deploy is not launch-ready until a real phone or CRM webhook is configured.

@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS = 5;
 const MAX_BUCKETS = 5000;
+const MAX_BODY_BYTES = 16_384;
 const buckets = new Map<string, { count: number; resetAt: number }>();
 let cleanupTick = 0;
 
@@ -62,20 +63,25 @@ async function deliverToWebhook(payload: Record<string, unknown>) {
 
 export async function POST(request: NextRequest) {
   if (isRateLimited(clientKey(request))) {
-    return NextResponse.json({ ok: false, errors: ["rate_limit"] }, { status: 429 });
+    return NextResponse.json({ ok: false, errors: ["rate_limit"] }, { status: 429, headers: { "Cache-Control": "no-store" } });
+  }
+
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+    return NextResponse.json({ ok: false, errors: ["payload_too_large"] }, { status: 413, headers: { "Cache-Control": "no-store" } });
   }
 
   let raw: unknown;
   try {
     raw = await request.json();
   } catch {
-    return NextResponse.json({ ok: false, errors: ["invalid_json"] }, { status: 400 });
+    return NextResponse.json({ ok: false, errors: ["invalid_json"] }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
 
   const validation = validateLead(raw);
   if (!validation.ok || !validation.value) {
     const isSpam = validation.errors.includes("spam");
-    return NextResponse.json({ ok: isSpam, errors: isSpam ? [] : validation.errors }, { status: isSpam ? 200 : 422 });
+    return NextResponse.json({ ok: isSpam, errors: isSpam ? [] : validation.errors }, { status: isSpam ? 200 : 422, headers: { "Cache-Control": "no-store" } });
   }
 
   const lead = validation.value;
@@ -91,7 +97,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (!delivered && !fallback && process.env.NODE_ENV === "production") {
-      return NextResponse.json({ ok: false, errors: ["delivery_not_configured"] }, { status: 503 });
+      return NextResponse.json({ ok: false, errors: ["delivery_not_configured"] }, { status: 503, headers: { "Cache-Control": "no-store" } });
     }
 
     return NextResponse.json(
@@ -101,7 +107,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     // Do not log payloads or phone numbers. Only operational delivery status.
     console.error("Lead delivery failed", error instanceof Error ? error.message : "unknown error");
-    if (fallback) return NextResponse.json({ ok: true, mode: "whatsapp", whatsappUrl: fallback });
-    return NextResponse.json({ ok: false, errors: ["delivery_failed"] }, { status: 502 });
+    if (fallback) return NextResponse.json({ ok: true, mode: "whatsapp", whatsappUrl: fallback }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ ok: false, errors: ["delivery_failed"] }, { status: 502, headers: { "Cache-Control": "no-store" } });
   }
 }

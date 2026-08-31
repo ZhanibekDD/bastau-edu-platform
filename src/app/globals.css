@@ -200,6 +200,7 @@ address { font-style: normal; }
 .wizard-progress { margin-bottom: 42px; color: var(--muted); font-size: 0.8rem; font-weight: 800; }
 .wizard-progress > div { height: 8px; margin-top: 10px; overflow: hidden; background: #e5e0d7; border-radius: 10px; }
 .wizard-progress i { display: block; height: 100%; background: var(--orange); border-radius: inherit; transition: width 200ms ease; }
+.wizard-panel:focus { outline: none; }
 .wizard-card fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .wizard-card legend { max-width: 620px; margin-bottom: 30px; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.035em; }
 .field-hint { margin-top: -20px; margin-bottom: 24px; color: var(--muted); font-size: 0.84rem; }
