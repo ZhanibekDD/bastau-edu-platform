@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { chmodSync, mkdirSync } from "node:fs";
 import { dirname, isAbsolute } from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import type { LeadInput } from "@/lib/leads";
+
+type SQLiteDatabase = import("node:sqlite").DatabaseSync;
+type SQLiteModule = typeof import("node:sqlite");
 
 export type StoredLead = {
   id: string;
@@ -18,7 +20,7 @@ export type LeadStorageStatus = {
 
 type Environment = Record<string, string | undefined>;
 
-const databases = new Map<string, DatabaseSync>();
+const databases = new Map<string, SQLiteDatabase>();
 
 export function getLeadStorageStatus(environment: Environment = process.env): LeadStorageStatus {
   const storagePath = environment.LEAD_STORAGE_PATH?.trim();
@@ -40,7 +42,9 @@ function database() {
   if (cached) return cached;
 
   mkdirSync(dirname(storagePath), { recursive: true, mode: 0o700 });
-  const db = new DatabaseSync(storagePath);
+  const sqlite = process.getBuiltinModule("node:sqlite") as SQLiteModule | undefined;
+  if (!sqlite?.DatabaseSync) throw new Error("This Node.js runtime does not provide SQLite");
+  const db = new sqlite.DatabaseSync(storagePath);
   db.exec(`
     PRAGMA journal_mode = WAL;
     PRAGMA busy_timeout = 5000;
@@ -64,7 +68,7 @@ function database() {
   return db;
 }
 
-function removeExpiredProcessedLeads(db: DatabaseSync) {
+function removeExpiredProcessedLeads(db: SQLiteDatabase) {
   const retentionDays = Number(process.env.LEAD_RETENTION_DAYS || 0);
   if (!Number.isInteger(retentionDays) || retentionDays <= 0) return;
 
