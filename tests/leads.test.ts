@@ -11,7 +11,13 @@ const validLead = {
   learningLanguage: "ru",
   concerns: ["reading", "math"],
   district: "Бостандыкский",
+  preferredTime: "afternoon",
   source: "/ru/diagnostika",
+  landingPage: "/ru/rebenok-medlenno-chitaet",
+  utmSource: "google",
+  utmMedium: "cpc",
+  utmCampaign: "september-reading",
+  referrerHost: "google.com",
   consent: true,
   website: ""
 };
@@ -33,6 +39,18 @@ test("rejects missing consent, invalid phone and grade", () => {
   assert.deepEqual(result.errors.sort(), ["consent", "grade", "phone"]);
 });
 
+test("rejects unknown diagnostic option identifiers", () => {
+  const result = validateLead({
+    ...validLead,
+    grade: "9",
+    learningLanguage: "unknown",
+    concerns: ["medical-note"],
+    preferredTime: "midnight"
+  });
+  assert.equal(result.ok, false);
+  assert.deepEqual(result.errors.sort(), ["concerns", "grade", "learningLanguage", "preferredTime"]);
+});
+
 test("flags the honeypot without processing personal data", () => {
   const result = validateLead({ ...validLead, website: "spam.example" });
   assert.equal(result.ok, false);
@@ -46,6 +64,7 @@ test("creates a localized handoff message", () => {
   assert.match(message, /2 класс/);
   assert.match(message, /чтение и понимание текста, математика и задачи/);
   assert.match(message, /Бостандыкский/);
+  assert.match(message, /после обеда/);
 });
 
 test("creates a Kazakh handoff message without technical option codes", () => {
@@ -60,5 +79,6 @@ test("creates a Kazakh handoff message without technical option codes", () => {
   assert.match(message, /2 сынып/);
   assert.match(message, /Қазақша және орысша/);
   assert.match(message, /оқу және мәтінді түсіну, сенімділік және қателесуден қорқу/);
+  assert.match(message, /түстен кейін/);
   assert.doesNotMatch(message, /reading|confidence|both/);
 });

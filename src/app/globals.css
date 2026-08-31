@@ -213,8 +213,8 @@ address { font-style: normal; }
 .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
 .form-grid label { display: grid; gap: 8px; color: var(--ink-soft); font-size: 0.82rem; font-weight: 750; }
 .form-grid .full { grid-column: 1 / -1; }
-.form-grid input:not([type="checkbox"]) { width: 100%; min-height: 52px; padding: 0 15px; color: var(--ink); background: white; border: 2px solid var(--line); border-radius: 11px; outline: none; }
-.form-grid input:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(215, 238, 99, 0.6); }
+.form-grid input:not([type="checkbox"]), .form-grid select { width: 100%; min-height: 52px; padding: 0 15px; color: var(--ink); background: white; border: 2px solid var(--line); border-radius: 11px; outline: none; }
+.form-grid input:focus, .form-grid select:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(215, 238, 99, 0.6); }
 .check-label { display: flex !important; grid-template-columns: auto 1fr !important; align-items: start; gap: 12px !important; font-weight: 500 !important; }
 .check-label input { width: 19px; height: 19px; margin-top: 2px; accent-color: var(--ink); }
 .check-label a { text-decoration: underline; }
@@ -226,6 +226,15 @@ address { font-style: normal; }
 .wizard-result li::before { content: "✓"; position: absolute; left: 0; top: 12px; width: 24px; height: 24px; display: grid; place-items: center; color: white; background: var(--ink); border-radius: 50%; font-size: 0.7rem; }
 .success-note { padding: 18px; background: var(--lime); border-radius: 12px; font-weight: 700; }
 .text-button { display: block; margin: 22px auto 0; padding: 8px; background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.wizard-profile-preview h2 { margin: 4px 0 20px; font-size: clamp(2rem, 4vw, 3.25rem); }
+.wizard-profile-preview > strong { display: block; margin-top: 28px; color: var(--orange); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.wizard-profile-preview ol { margin: 14px 0 24px; padding: 0; list-style: none; }
+.wizard-profile-preview li { position: relative; padding: 12px 0 12px 38px; border-bottom: 1px dashed var(--line); color: var(--ink-soft); font-weight: 700; }
+.wizard-profile-preview li::before { content: "✓"; position: absolute; left: 0; top: 11px; width: 24px; height: 24px; display: grid; place-items: center; color: white; background: var(--ink); border-radius: 50%; font-size: 0.7rem; }
+.profile-secondary { margin: 22px 0; padding: 18px; background: var(--sky); border-radius: 12px; }
+.profile-secondary strong { display: block; margin-bottom: 6px; }
+.profile-secondary p { margin: 0; }
+.wizard-profile-preview small { display: block; color: var(--muted); line-height: 1.55; }
 
 .service-hero { overflow: hidden; padding-top: 120px; background: var(--cream); }
 .service-hero::after { content: ""; position: absolute; width: 260px; height: 260px; right: -80px; top: 30px; border: 35px solid var(--sky); border-radius: 50%; }

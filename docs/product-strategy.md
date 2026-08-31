@@ -88,3 +88,10 @@ Problem pages must answer one specific parent question, use a distinct localized
 URL, avoid clinical conclusions, and end with one diagnostic CTA. Free tools must
 work without registration and must not collect a child name, school, or contact
 details. Publish locality pages only after the real service area is confirmed.
+
+## Lead attribution
+
+The first landing path, referrer hostname, and `utm_source`, `utm_medium`, and
+`utm_campaign` are retained for the browser session and attached to a submitted
+lead. Do not store full referrer URLs, browsing history, child names, or school
+class letters. A missing or blocked session store must never break the funnel.

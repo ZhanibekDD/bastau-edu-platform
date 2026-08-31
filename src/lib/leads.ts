@@ -12,7 +12,13 @@ export interface LeadInput {
   learningLanguage: string;
   concerns: string[];
   district: string;
+  preferredTime: string;
   source: string;
+  landingPage: string;
+  utmSource: string;
+  utmMedium: string;
+  utmCampaign: string;
+  referrerHost: string;
   consent: boolean;
   website?: string;
 }
@@ -52,6 +58,13 @@ const concernLabels: Record<Locale, Record<string, string>> = {
   }
 };
 
+const preferredTimeLabels: Record<Locale, Record<string, string>> = {
+  ru: { morning: "утро", afternoon: "после обеда", evening: "вечер", weekend: "выходные", unsure: "пока не определились" },
+  kk: { morning: "таңертең", afternoon: "түстен кейін", evening: "кешке", weekend: "демалыс күндері", unsure: "әзірге анықталмады" }
+};
+
+const concernIds = new Set(Object.keys(concernLabels.ru));
+
 function labelFor(map: Record<Locale, Record<string, string>>, locale: Locale, value: string) {
   return map[locale][value] || value || "—";
 }
@@ -76,7 +89,7 @@ export function validateLead(input: unknown): ValidationResult {
   const locale = raw.locale === "kk" ? "kk" : "ru";
   const kind = raw.kind === "callback" ? "callback" : "diagnostic";
   const concerns = Array.isArray(raw.concerns)
-    ? raw.concerns.map((item) => cleanText(item, 60)).filter(Boolean).slice(0, 8)
+    ? raw.concerns.map((item) => cleanText(item, 60)).filter((item) => concernIds.has(item)).slice(0, 6)
     : [];
 
   const value: LeadInput = {
@@ -88,7 +101,13 @@ export function validateLead(input: unknown): ValidationResult {
     learningLanguage: cleanText(raw.learningLanguage, 32),
     concerns,
     district: cleanText(raw.district, 100),
+    preferredTime: cleanText(raw.preferredTime, 32),
     source: cleanText(raw.source, 180),
+    landingPage: cleanText(raw.landingPage, 180),
+    utmSource: cleanText(raw.utmSource, 80),
+    utmMedium: cleanText(raw.utmMedium, 80),
+    utmCampaign: cleanText(raw.utmCampaign, 120),
+    referrerHost: cleanText(raw.referrerHost, 120),
     consent: raw.consent === true,
     website: cleanText(raw.website, 100)
   };
@@ -99,7 +118,10 @@ export function validateLead(input: unknown): ValidationResult {
   if (value.website) errors.push("spam");
   if (phoneDigits.length < 10 || phoneDigits.length > 15) errors.push("phone");
   if (!value.consent) errors.push("consent");
-  if (kind === "diagnostic" && !value.grade) errors.push("grade");
+  if (kind === "diagnostic" && !gradeLabels[locale][value.grade]) errors.push("grade");
+  if (kind === "diagnostic" && !languageLabels[locale][value.learningLanguage]) errors.push("learningLanguage");
+  if (kind === "diagnostic" && value.concerns.length === 0) errors.push("concerns");
+  if (kind === "diagnostic" && !preferredTimeLabels[locale][value.preferredTime]) errors.push("preferredTime");
 
   return { ok: errors.length === 0, value, errors };
 }
@@ -110,13 +132,15 @@ export function leadMessage(lead: LeadInput) {
   const concerns = lead.concerns.length
     ? lead.concerns.map((value) => labelFor(concernLabels, lead.locale, value)).join(", ")
     : "—";
+  const preferredTime = labelFor(preferredTimeLabels, lead.locale, lead.preferredTime);
   if (lead.locale === "kk") {
     return [
       "Сәлеметсіз бе! Балама тегін алдын ала диагностика керек.",
       `Сыныбы/жасы: ${grade}`,
       `Оқу тілі: ${learningLanguage}`,
       `Қиындықтар: ${concerns}`,
-      `Аудан/мектеп маңы: ${lead.district || "—"}`
+      `Аудан/мектеп маңы: ${lead.district || "—"}`,
+      `Ыңғайлы уақыт: ${preferredTime}`
     ].join("\n");
   }
 
@@ -125,6 +149,7 @@ export function leadMessage(lead: LeadInput) {
     `Класс/возраст: ${grade}`,
     `Язык обучения: ${learningLanguage}`,
     `Трудности: ${concerns}`,
-    `Район/школа: ${lead.district || "—"}`
+    `Район/школа: ${lead.district || "—"}`,
+    `Удобное время: ${preferredTime}`
   ].join("\n");
 }

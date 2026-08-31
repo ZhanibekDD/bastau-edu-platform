@@ -50,6 +50,10 @@ canonical URLs never point to localhost in a deployed build.
 The free tools do not ask for a child name, school, phone number, or other
 personal data. Their only conversion path is the separate diagnostic flow.
 
+The diagnostic shows a localized preliminary priority before requesting contact
+details. Submitted leads include a preferred time and session-scoped campaign
+attribution so advertising can be measured without storing browsing history.
+
 The committed `netlify.toml` keeps these build settings consistent. A successful
 deploy is not launch-ready until a real phone or CRM webhook is configured.
 
